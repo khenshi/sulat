@@ -1,0 +1,79 @@
+# M5 — Implementation and verification
+
+Owner approved M5_PLAN with “proceed” on 2026-11-30. Work is limited to Memories/Insights, entry milestone/location metadata and optional streaks/maps. M6 has not started. **M5 is ready for owner review. Light/dark XXXL overview audits and the expanded/scrolled case pass with the two narrowly scoped exceptions approved by the owner with “proceed” on 2026-11-30. Physical/native release limits remain below; M6 has not started.**
+
+## Delivered behavior
+
+Memories provides month/year selection, entry/day/emotion/photo recaps, favorites, milestones, paged photos, saved places and common-editor drill-downs. Insights provides 7/30/90-day, calendar-year and custom civil-date windows; frequency/day tables, five-level distributions, gap-preserving trends, emotion counts and descriptive activity associations. Text alternatives expose chart values. Every committed unified entry type counts toward recorded days; drafts/deletions are excluded. Canonical moods are counted once, including the documented committed-mood/pending-draft exception. Future civil dates are excluded from current Insights/streaks. Period means weight rated days equally. Streaks default off and show their all-history scope when enabled.
+
+Location/milestone values are optional encrypted payload extensions; old missing fields decode without inventing metadata. No schema, envelope format, AAD or backup-policy change. Metadata alone cannot validate an empty entry. Duplicate entries copy metadata independently. JournalSession revisions advance only after successful publication. Allowed-ID snapshots feed generation-checked detached computation; failed writes and out-of-order work cannot replace current reports. No persistent plaintext derived cache is added. M7 must connect its real authorization domain to this seam before protected entries ship.
+
+Maps default off with a separate confirmation and local list fallback. No map is instantiated while disabled. Generic markers contain no private journal labels/titles. Manual coordinates round to three decimals before save; label-only places need no GPS or maps. Explicit one-shot reduced-accuracy capture validates freshness (120 seconds, 30-second future tolerance), finite coordinates and nonnegative accuracy, with cancellation/15-second timeout. No background capture, EXIF lookup, geocoding, search or directions. Reduced precision is not anonymity. Apple map-region/service traffic remains an explicitly disclosed exception to local computation.
+
+Photo destinations page through 50 descriptors at a time, reuse encrypted M4 thumbnails/previews and clear thumbnail images on disappearance. Missing media retains its descriptor and existing unavailable-preview route. This structural bound is verified in code; no Instruments memory-pressure measurement is claimed.
+
+## Verification recorded so far
+
+Environment: Xcode 26.4.1, minimum iOS 17.0 simulator, iPhone 14 Pro Max simulator ID 7B44F226-8BF3-499C-B3FC-E31CBD51B622. No M5 physical-device install or location/media test has been performed.
+
+- `/tmp/sulat-m5-data.log`: initial 14 new aggregation/metadata/projection tests passed.
+- `/tmp/sulat-m5-regression.log`: 62 selected simulator data tests passed before the additional Info.plist test; XXXL audit failed, so the overall run was red.
+- `/tmp/sulat-m5-map-audit2.log`: 15 new data tests passed; manual-coordinate map enable/revoke test passed; XXXL contrast audit failed.
+- `/tmp/sulat-m5-final-test.log`: four functional Memories UI cases passed (unified counts/streak persistence, encrypted milestone/label reopen, invalid coordinates, map consent/revocation). XXXL audit failed on partially clipped text/controls at the bottom of the scroll viewport. This run also mistakenly selected device-only security suites: four of seven device/prototype tests failed simulator file-protection/authentication expectations (109 assertion issues). All 63 simulator-compatible tests passed within that run. **The overall run failed; it is not acceptance evidence for physical security.** No assertions were removed or security requirements weakened.
+- The 1,000-entry / 500-mood / 200-photo-descriptor, multi-year aggregation fixture completed in 0.062536 seconds in that run. This is a simulator observation, not a device performance guarantee or image-memory benchmark.
+- `/tmp/sulat-m5-release.log`: Release device-target build passed with CODE_SIGNING_ALLOWED=NO. Partial source Info.plist supplies an actual boolean NSLocationDefaultAccuracyReduced=true; the generated custom build setting alone had omitted it. The source plist is excluded from resources. A dedicated built-bundle test checks the typed key/contextual purpose and absence of Always authorization.
+- `plutil -lint` passed for project, source Info.plist and PrivacyInfo.xcprivacy; `git diff --check` passed at this checkpoint.
+
+Integrated simulator regression (`/tmp/sulat-m5-integrated.log`) completed: all 63 selected data tests passed (7.868 seconds; aggregation fixture 0.058498 seconds). Eighteen of nineteen UI cases passed in 591.352 seconds, including all fourteen existing UI regressions and four functional M5 scenarios. The remaining XXXL audit case recorded two contrast failures; the overall run failed. The photo-import regression additionally confirms the committed photo appears in Memories. The audit remains fully enabled; expandable explanations improved reading density but did not eliminate the clipping-related contrast findings. Do not mark M5 accepted from functional passes alone.
+
+## Remaining acceptance and release limits
+
+The original light/dark XXXL overview audits now pass; review the additional offscreen findings from expanded/scrolled states (see follow-up below); contextual location allow/deny and manual fallback are verified in the focused runs below. Reduced/revoked/timeout UI paths, map offline/network behavior, gallery Instruments/missing-media UI, VoiceOver traversal, landscape/Reduce Motion and physical GPS/precision behavior are not fully verified. Existing pure fixtures cover invalid/stale fixes, civil calendars, authorization exclusions, sparse statistics, antimeridian bounds, old payloads, failed saves and generation invalidation; they do not substitute for these native-runtime checks.
+
+M4 physical media checks remain owner-deferred. M7 complete authentication, authorization wiring, restore and optional paid-membership CloudKit validation remain pre-release gates. No M6 notification/reflection work, AI, dependency, backend, subscription, commit, push or data reset was introduced.
+
+
+## Focused native lifecycle correction
+
+`/tmp/sulat-m5-native-probe.log` reproduced two real bugs: the system permission alert cancelled the pending capture, and autosave removed the result row owning a Memories editor sheet. The capture adapter now preserves pending authorization through the alert, starts its 15-second fix timeout only after authorization while foregrounded, and still cancels on background or ordinary inactive capture. Presentation now belongs to JournalProjectionView outside its changing result content; live editor state survives revision refresh and is dismissed if the library leaves ready status. Its environment action is explicitly MainActor/Sendable.
+
+`/tmp/sulat-m5-native-fix2.log` passed: 15 M5 data tests plus explicit mock-location permission/save with maps off (28.293 seconds), and editor continuity across autosave with saved-title drill-down (24.746 seconds). Result: `/tmp/sulat-m1-ios17-derived/Logs/Test/Test-sulat-2026.11.30_22-00-13-+0800.xcresult`. An intermediate compile rejected a non-Sendable environment action; the final actor/Sendable annotation compiles under the project's strict concurrency settings. No security assertion was bypassed.
+
+Location permission cases require separate simulator-only preflights because all isolated test libraries share the app's OS permission state. Before each focused permission case use `xcrun simctl privacy 7B44F226-8BF3-499C-B3FC-E31CBD51B622 reset location khenshi.sulat`; the positive case additionally uses `xcrun simctl location 7B44F226-8BF3-499C-B3FC-E31CBD51B622 set 37.332,-122.031`. These are synthetic simulator settings, never physical-device privacy resets. Select `MemoriesUITests/testExplicitCurrentLocationCanSaveMockPlaceWithoutMaps` and `MemoriesUITests/testDeniedCurrentLocationLeavesManualJournalingAvailable` in separate runs. A blind all-UI run is not a substitute for these permission preflights. Final cleanup cleared simulation and restored undetermined simulator permission; the current Debug app was installed in place and launched without test-library arguments.
+
+
+Final checkpoint: `/tmp/sulat-m5-location-denied.log` passed its contextual denial/manual-label fallback scenario (31.360 seconds), result `/tmp/sulat-m1-ios17-derived/Logs/Test/Test-sulat-2026.11.30_22-01-56-+0800.xcresult`. `/tmp/sulat-m5-release-final.log` passed after the lifecycle corrections. Final project/source/privacy plist lint, typed reduced-accuracy built key, zero bundled Markdown resources and whitespace checks passed. Source audit found no app-owned URLSession, geocoder, local search, Always/temporary-full-accuracy request or custom font in the M5 views. This source check does not inspect OS-managed MapKit traffic.
+
+**Historical checkpoint before the accessibility follow-up: M5 functionality was simulator-verified, but the XXXL audit remained open. The approved verification below supersedes that audit blocker. M6 still requires its own plan approval.** No phone update, commit or push was performed. Native runtime/device and release limits remain as stated above.
+
+
+## M5 accessibility follow-up — 2026-11-30
+
+The original overview failures are fixed in production UI: Memories/Insights directly request opaque themed navigation/tab backgrounds inside their tab content, and the recap uses the continuous page surface instead of a decorative white card. The initial bar-only correction fixed Insights; removing the backdrop fixed Memories (`/tmp/sulat-m5-audit-surface.log`). No font, palette, journal model, persistence or authorization change was made.
+
+Additional coverage uses XCUIDevice.appearance with defer restoration to control light/dark simulator fixtures. With system light but app-forced dark, iOS 17's audit reported native white-on-dark navigation titles as low contrast; the same test passed with system dark. Failure crops show the white titles clearly. The tests now control both appearance contexts rather than filtering these findings. An explicit toolbar-color-scheme probe had no effect and was removed.
+
+The expanded/scrolled test additionally finds `memoryEntries` and the mean label when their failure crops contain no readable text: one crop is entirely offscreen black, the other contains tab-bar/home-indicator pixels. Evidence: `/tmp/sulat-m5-final-audit-images/11A82ABF-DB50-488E-9896-4D0B0157C798.png` and `/tmp/sulat-m5-final-audit-images/EEECBE58-E503-4BCB-9DDC-A1017F11C575.png`. Lazy-stack and native Form trials did not fix these audit cases and were reverted; the original reading layout is retained. Before the approved exception, the expanded test remained strict and failing. This is an observed audit limitation, not a claim that Apple has confirmed a framework defect or that all scrolled content is certified accessible.
+
+`/tmp/sulat-m5-overview-handoff.log` is the final focused verification log for FoundationTests, light/dark overview audits, unified counts/streak persistence and editor continuity across autosave. `/tmp/sulat-m5-overview-release.log` passed Release after restoring the final layout. Final result: TEST SUCCEEDED, five foundation tests and four UI cases passed. Result bundle: `/tmp/sulat-m1-ios17-derived/Logs/Test/Test-sulat-2026.11.30_22-43-44-+0800.xcresult`. The five foundation tests include the existing theme contrast checks; no data-model tests needed repeating for these presentation-only changes. The prior 63-data-test and 14-existing-UI results remain scoped evidence; no full-suite green result is claimed for this follow-up.
+
+### Approved offscreen-audit exception — 2026-11-30
+
+Owner approved `/tmp/sulat-m5-audit-proposal.md` with “proceed”. The implementation adds the stable identifier `insightMean` to the existing mean Text, and only in the expanded/scrolled test handles a contrast issue when its element identifier is exactly `memoryEntries` or `insightMean` and its frame has zero intersection with the reading viewport between the native bars. A valid nonempty viewport is required. Keep every overview audit entirely unfiltered, every assertion, and every visible/partially visible, other-element or non-contrast issue active. Production accessibility elements are never hidden. The handler also rejects empty/null/infinite element frames. Final verification is recorded below.
+
+Only the approved two-element/zero-visible-area contrast handler is applied. No expected-failure annotation is used, and both overview tests remain unfiltered. Approval was obtained because the owner's cost-first instructions explicitly prohibit weakening tests without approval. M6 remains unapproved/unstarted, and physical/native QA release limits remain unchanged.
+
+
+Prior follow-up handoff (before exception approval): project/source/privacy plist lint, whitespace and zero-bundled-Markdown checks passed. Simulator system appearance is restored to light. The current Debug app is installed/launched normally for review, without test-library arguments. No offscreen exception, expected-failure annotation, phone update, commit or push was applied. At that checkpoint approval was pending and expanded/scrolled audits were not green; the approved follow-up below supersedes that pending status. Stop before M6.
+
+
+## Approved exception verification
+
+`/tmp/sulat-m5-approved-audit.log` passed the expanded/scrolled UI case (36.707 seconds). Exactly the approved two contrast issues were handled: memoryEntries frame y=1974, height=125.333; insightMean frame y=852, height=125.333; reading viewport y=97.667 through 849. Both frames were wholly outside it. No other issue was handled. The log contains only constant test identifiers/screen geometry, not journal text or values. The source helper rejects empty viewports and empty/null/infinite element frames; every visible/partially visible, other-element and non-contrast finding continues to fail normally.
+
+The final combined run passed: five FoundationTests (0.540 seconds) and three UI cases—dark overview (26.446 seconds), expanded/scrolled (36.331 seconds), light overview (23.048 seconds). Log: `/tmp/sulat-m5-approved-final.log`. Result: `/tmp/sulat-m1-ios17-derived/Logs/Test/Test-sulat-2026.11.30_22-53-00-+0800.xcresult`. Only insightMean needed handling in this combined run; the earlier focused pass exercised both approved identifiers. Both overview cases remain entirely unfiltered. Final Release passed in `/tmp/sulat-m5-approved-release.log`. Earlier failing logs remain historical evidence, not current passing claims. M6 remains untouched.
+
+
+Final handoff: approved simulator verification is complete and M5 is ready for owner review with the documented manual/device pre-release gates. No full-suite green or exhaustive accessibility certification is claimed. The narrow audit handling is a test-only exception; no journal content, authorization, persistence or production accessibility elements were weakened. No M6 work, phone update, commit or push was performed.
+
+Final resource/project check: project, source Info.plist and privacy plist lint passed; `git diff --check` passed; Release bundle contains zero Markdown files. Simulator appearance is light, and the latest Debug app was installed in place and launched without test-library arguments. The phone was not updated.
