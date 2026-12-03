@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.khenshi.sulat.backup</string>
+			<key>UTTypeDescription</key>
+			<string>Sulat encrypted backup</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>com.apple.package</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sulatbackup</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID, when you enable it, to unlock Sulat and authorize protected journal actions.</string>
+	<key>SulatCaptureScheme</key>
+	<string>$(SULAT_CAPTURE_SCHEME)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).capture</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(SULAT_CAPTURE_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
