@@ -11,7 +11,6 @@ private enum JournalTab: String, CaseIterable, Identifiable {
         case .insights: "chart.xyaxis.line"
         }
     }
-
 }
 
 struct AppTabs: View {
@@ -88,6 +87,4 @@ struct AppTabs: View {
         case .insights: InsightsView()
         }
     }
-
 }
-

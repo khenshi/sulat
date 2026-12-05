@@ -196,4 +196,3 @@ struct JournalEditorView: View {
         } catch { saveState = "Save failed. Your previous saved revision is preserved."; failed = true; return false }
     }
 }
-
